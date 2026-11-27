@@ -7,6 +7,7 @@
 #include "pwm.h"
 #include "ADC.h"
 #include "robot.h"
+#include "UART.h"
 #include "main.h"
 
 int ADCValue0;
@@ -14,7 +15,10 @@ int ADCValue1;
 int ADCValue2;
 
 volatile int etats = 0b00000;
+volatile int shutdown = 0;
 int distance = 22;
+
+
 
 int main(void) {
     /***********************************************************************************************/
@@ -26,6 +30,7 @@ int main(void) {
     /***********************************************************************************************/
     InitIO();
     InitPWM();
+    InitUART();
 
     InitADC1();
 
@@ -46,6 +51,18 @@ int main(void) {
     // Boucle Principale
     /***********************************************************************************************/
     while (1) {
+        
+        
+        //SendMessageDirect((unsigned char*) "Bonjour", 7);
+        //__delay32(40000000);
+
+        
+        if(BTN0){
+            shutdown = 1;
+            counter = 0;
+        }
+        
+        
         if (ADCIsConversionFinished() == 1) {
             ADCClearConversionFinishedFlag();
             unsigned int * result = ADCGetResult();
@@ -95,135 +112,138 @@ int main(void) {
 
 unsigned char stateRobot;
 int diviseur = 10;
+
 void OperatingSystemLoop(void) {
+    float speed = shutdown ? MAX_SPEED : 0.0;
+    float spinSpeed = shutdown ? SPIN_SPEED : 0.0;
     switch (etats) {
         case 0b00000:
-            PWMSetSpeedConsigne(MAX_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(MAX_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(speed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(speed, MOTEUR_GAUCHE);
             break;
         case 0b00001:
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b00010:
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b00011:
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b00100:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b00101:
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b00110:
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b00111:
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b01000:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b01001:
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b01010:
-            PWMSetSpeedConsigne(MAX_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(MAX_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(speed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(speed, MOTEUR_GAUCHE);
             break;
         case 0b01011:
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b01100:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b01101:
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b01110:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b01111:
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b10000:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b10001:
-            PWMSetSpeedConsigne(MAX_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(MAX_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(speed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(speed, MOTEUR_GAUCHE);
             break;
         case 0b10010:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b10011:
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b10100:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b10101:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b10110:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b10111:
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b11000:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b11001:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b11010:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b11011:
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b11100:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b11101:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b11110:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         case 0b11111:
-            PWMSetSpeedConsigne(-SPIN_SPEED, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(SPIN_SPEED, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(-spinSpeed, MOTEUR_DROIT);
+            PWMSetSpeedConsigne(spinSpeed, MOTEUR_GAUCHE);
             break;
         default:
             break;

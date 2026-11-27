@@ -5,7 +5,7 @@
 #include "ADC.h"
 #include "main.h"
 
-
+unsigned long counter = 0;
 unsigned long timestamp;
 
 void SetFreqTimer1(float freq);
@@ -40,6 +40,7 @@ void __attribute__((interrupt, no_auto_psv)) _T4Interrupt(void) {
 
 void InitTimer1(void) {
     //Timer1 pour horodater les mesures (1ms)
+    shutdown = 0;
     T1CONbits.TON = 0; // Disable Timer
     SetFreqTimer1(500);
     //11 = 1:256 prescale value
@@ -55,9 +56,12 @@ void InitTimer1(void) {
 
 void __attribute__((interrupt, no_auto_psv)) _T1Interrupt(void) {
     IFS0bits.T1IF = 0;
-    //PWMUpdateSpeed();
     ADC1StartConversionSequence();
     PWMUpdateSpeed();
+    counter++;
+    if(counter >= 30000){
+        shutdown = 0;
+    }
 
 }
 

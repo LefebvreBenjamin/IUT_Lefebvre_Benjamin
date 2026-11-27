@@ -8,6 +8,8 @@
 #define LED_ROUGE_1 _LATJ11
 #define LED_VERTE_1 _LATH10
 
+#define BTN0 _RH0
+
 // Prototypes fonctions
 void InitIO();
 void LockIO();

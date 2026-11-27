@@ -14,6 +14,7 @@ void SetFreqTimer4(float freq);
 
 
 extern unsigned long timestamp;
+extern unsigned long counter;
 
 #endif	/* TIMER_H */
 

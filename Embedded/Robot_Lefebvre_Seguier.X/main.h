@@ -12,9 +12,9 @@
 
 void OperatingSystemLoop(void);
 void SetNextRobotStateInAutomaticMode(void);
-
-#define MAX_SPEED 25.0
-#define SPIN_SPEED 9.0
+extern volatile int shutdown;
+extern int speed;
+extern int spinSpeed;
 #define STOP -10
 
 
@@ -56,7 +56,8 @@ void SetNextRobotStateInAutomaticMode(void);
 #define OBSTACLE_A_EDROITE 23
 
 
-
+#define MAX_SPEED 25.0
+#define SPIN_SPEED 9.0
 
 #define OBSTACLE_EN_FACE 3
 
