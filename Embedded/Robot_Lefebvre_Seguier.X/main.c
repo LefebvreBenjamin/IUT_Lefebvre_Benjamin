@@ -9,6 +9,7 @@
 #include "robot.h"
 #include "UART.h"
 #include "main.h"
+#include "CB_TX1.h"
 
 int ADCValue0;
 int ADCValue1;
@@ -53,8 +54,8 @@ int main(void) {
     while (1) {
         
         
-        //SendMessageDirect((unsigned char*) "Bonjour", 7);
-        //__delay32(40000000);
+        SendMessage((unsigned char*) "Bonjour", 7);
+        __delay32(40000000);
 
         
         if(BTN0){
