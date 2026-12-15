@@ -10,6 +10,7 @@
 #include "UART.h"
 #include "main.h"
 #include "CB_TX1.h"
+#include "CB_RX1.h"
 
 int ADCValue0;
 int ADCValue1;
@@ -53,9 +54,15 @@ int main(void) {
     /***********************************************************************************************/
     while (1) {
         
-        
-        SendMessage((unsigned char*) "Bonjour", 7);
-        __delay32(40000000);
+
+        int i;
+        for (i = 0; i < CB_RX1_GetDataSize(); i++) {
+            unsigned char c = CB_RX1_Get();
+            SendMessage(&c, 1);
+        }
+        //SendMessage("message", 7);
+        //__delay32(10);
+
 
         
         if(BTN0){

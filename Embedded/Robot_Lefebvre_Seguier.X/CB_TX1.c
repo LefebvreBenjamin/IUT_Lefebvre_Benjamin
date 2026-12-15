@@ -54,7 +54,7 @@ int CB_TX1_GetDataSize(void) {
     if (cbTx1Head >= cbTx1Tail) {
         dataSize = cbTx1Head - cbTx1Tail;
     } else {
-        dataSize = cbTx1Tail - ( cbTx1Head + CBTX1_BUFFER_SIZE);
+        dataSize =( cbTx1Head + CBTX1_BUFFER_SIZE) - cbTx1Tail;
     }
     return dataSize;
 }
