@@ -4,6 +4,9 @@
 #define BAUDRATE 115200
 #define BRGVAL ((FCY/BAUDRATE)/4)-1
 
+volatile UART_trame trame;
+volatile uint8_t trameRecu;
+
 void InitUART(void) {
     U1MODEbits.STSEL = 0; // 1-stop bit
     U1MODEbits.PDSEL = 0; // No Parity, 8-data bits
@@ -21,7 +24,6 @@ void InitUART(void) {
     U1STAbits.UTXEN = 1; // Enable UART Tx
 }
 
-
 void SendMessageDirect(unsigned char* message, int length) {
     unsigned char i = 0;
     for (i = 0; i < length; i++) {
@@ -29,6 +31,90 @@ void SendMessageDirect(unsigned char* message, int length) {
         U1TXREG = *(message)++; // Transmit one character
     }
 }
+
+typedef enum {
+    Waiting,
+    FunctionMSB,
+    FunctionLSB,
+    PayloadLengthMSB,
+    PayloadLengthLSB,
+    Payload,
+    CheckSum
+}  StateReception;
+
+StateReception rcvState = Waiting; //RIN GAN GULI GULI GULI NGAN GO RIN GAN GO RIN GAN GO!!!
+
+
+
+
+void DecodeMessage(uint8_t c) {
+    uint8_t calculateChecksum = 0;
+    switch (rcvState) {
+        case Waiting:
+            if (c == 0xFE) {
+                rcvState = FunctionMSB;
+                break;
+            }
+            break;
+        case FunctionMSB:
+            trame.msgDecodedFunction = c << 8;
+            rcvState = FunctionLSB;
+            break;
+        case FunctionLSB:
+            trame.msgDecodedFunction += c;
+            rcvState = PayloadLengthMSB;
+            break;
+        case PayloadLengthMSB:
+            trame.msgDecodedPayloadLength = c << 8;
+            rcvState = PayloadLengthLSB;
+            break;
+        case PayloadLengthLSB:
+            trame.msgDecodedPayloadLength += c;
+            trame.msgDecodedPayloadIndex = 0;
+            
+            if(trame.msgDecodedPayloadLength < MAX_PAYLOAD){
+                rcvState = Payload; // trop long
+            }
+            else if(trame.msgDecodedPayloadLength == 0){
+                rcvState = CheckSum; // Pas de donnée
+            }
+            else{
+                rcvState = Payload;
+            }
+            
+            
+            break;
+        case Payload:
+            trame.msgDecodedPayload[trame.msgDecodedPayloadIndex++] = c;
+            if (trame.msgDecodedPayloadIndex == trame.msgDecodedPayloadLength) {
+                trame.msgDecodedPayloadIndex = 0;
+
+                rcvState = CheckSum;
+                break;
+            }
+            break;
+        case CheckSum:
+            calculateChecksum = 0xFE;
+            calculateChecksum ^= trame.msgDecodedFunction;
+            calculateChecksum ^= trame.msgDecodedPayloadLength;
+            
+            for (int i = 0; i < trame.msgDecodedPayloadLength; i ++){
+                calculateChecksum ^= trame.msgDecodedPayload[i];
+            }
+            
+            if (calculateChecksum == c) {
+                trameRecu = 1;
+                rcvState = Waiting;
+                break;
+            }
+            break;
+
+        default:
+            rcvState = Waiting;
+            break;
+    }
+}
+
 /*
 //Interruption en mode loopback
 void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void) {
@@ -47,6 +133,6 @@ void __attribute__((interrupt, no_auto_psv)) _U1RXInterrupt(void) {
         
     }
 }
-*/
+ */
 
 

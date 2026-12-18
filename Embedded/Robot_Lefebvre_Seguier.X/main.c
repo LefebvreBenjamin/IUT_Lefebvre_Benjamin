@@ -42,19 +42,30 @@ int main(void) {
     SetFreqTimer4(1000);
 
 
-
+    
     LED_BLANCHE_1 = 1;
     LED_BLEUE_1 = 1;
     LED_ORANGE_1 = 1;
     LED_ROUGE_1 = 1;
     LED_VERTE_1 = 1;
-
+    
+    
     /***********************************************************************************************/
     // Boucle Principale
     /***********************************************************************************************/
     while (1) {
         
-
+        while (CB_RX1_IsDataAvailable()) {
+            DecodeMessage(CB_RX1_Get());
+            if (trameRecu){
+                if (trame.msgDecodedFunction == 0x0080) {
+                    LED_ROUGE_1 = 0;
+                    LED_VERTE_1 = 0;
+                }
+        }
+    }
+    
+        /*
         int i;
         for (i = 0; i < CB_RX1_GetDataSize(); i++) {
             unsigned char c = CB_RX1_Get();
@@ -62,7 +73,7 @@ int main(void) {
         }
         //SendMessage("message", 7);
         //__delay32(10);
-
+        */
 
         
         if(BTN0){
@@ -95,7 +106,7 @@ int main(void) {
             robotState.distanceTelemetreEDroit = 34 / volts - 5;
             etats = (robotState.distanceTelemetreEDroit <= distance) ? (etats | 0b00001) : etats;
         }
-
+/*
         if (robotState.distanceTelemetreGauche >= distance - 5) {
             LED_BLEUE_1 = 1;
         } else LED_BLEUE_1 = 0;
@@ -111,7 +122,7 @@ int main(void) {
         if (robotState.distanceTelemetreEGauche >= distance - 5) {
             LED_BLANCHE_1 = 1;
         } else LED_BLANCHE_1 = 0;
-
+ */
     } // fin main
 
 }
